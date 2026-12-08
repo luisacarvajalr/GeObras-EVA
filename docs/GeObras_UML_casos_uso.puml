@@ -1,0 +1,73 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #EAF2FB
+  BorderColor #1663B5
+}
+skinparam rectangle {
+  BorderColor #1F3864
+}
+actor "Usuario\n(comunidad, fontanero,\nprofesional social/ambiental)" as U
+actor "Administrador\n(director técnico, apoyo\na la supervisión, interventor)" as A
+rectangle "GeObras" {
+  usecase "Iniciar sesión" as UC0
+  rectangle "Rol Administrador" {
+    rectangle "Modificar / eliminar" {
+      usecase "Mover y editar\nun reporte" as UC12
+      usecase "Cambiar estado o eliminar\nreportes por periodo" as UC13
+    }
+    rectangle "Visualización espacial " as VEA {
+      usecase "Ver área de influencia\nde cada obra" as UC14
+      usecase "Ver mapa de coropletas\nde reportes pendientes" as UC15
+    }
+    rectangle "Visualización alfanumérica " as VAA {
+      usecase "Consultar usuarios\nmás activos por perfil" as UC16
+      usecase "Ver tendencia\nmensual por estado" as UC17
+    }
+  }
+  rectangle "Rol Usuario" {
+    rectangle "Ingreso de información" {
+      usecase "Reportar novedad\ncon clic en el mapa" as UC1
+      usecase "Reportar novedad\npor coordenadas" as UC2
+      usecase "Reportar novedad\npor dirección" as UC3
+      usecase "Diligenciar encuesta\nde campo con ubicación" as UC4
+      usecase "Dibujar el\nárea afectada" as UC5
+    }
+    rectangle "Visualización espacial" {
+      usecase "Ver mapa temático\nde proyectos" as UC6
+      usecase "Ver mapa de calor\nde reportes" as UC7
+      usecase "Ver clúster\nde reportes" as UC8
+    }
+    rectangle "Visualización alfanumérica" {
+      usecase "Consultar tabla resumen\npor municipio y proyecto" as UC9
+      usecase "Ver gráfico de\nreportes por tipo" as UC10
+      usecase "Consultar listado\nfiltrable de proyectos" as UC11
+    }
+  }
+}
+
+U -- UC0
+U -- UC1
+U -- UC2
+U -- UC3
+U -- UC4
+U -- UC5
+U -- UC6
+U -- UC7
+U -- UC8
+U -- UC9
+U -- UC10
+U -- UC11
+UC0 -- A
+UC12 -- A
+UC13 -- A
+UC14 -- A
+UC15 -- A
+UC16 -- A
+UC17 -- A
+U <|-- A
+note "Todos los casos de uso\nrequieren iniciar sesión" as N1
+UC0 .. N1
+@enduml
