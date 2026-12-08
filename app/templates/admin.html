@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Administración{% endblock %}
+{% block head %}{% include "_mapa_head.html" %}{% endblock %}
+{% block contenido %}
+<div class="admin">
+  <div class="encabezado">
+    <h1>Panel de administración</h1>
+    <p class="suave">Resumen general de reportes, usuarios y proyectos.</p>
+  </div>
+
+  <div class="indicadores">
+    <div class="indicador recibido"><span>Reportes recibidos</span><b>{{ estados.get('Recibido', 0) }}</b></div>
+    <div class="indicador atencion"><span>En atención</span><b>{{ estados.get('En atención', 0) }}</b></div>
+    <div class="indicador resuelto"><span>Resueltos</span><b>{{ estados.get('Resuelto', 0) }}</b></div>
+    <div class="indicador"><span>Usuarios</span><b>{{ roles.get('Usuario', 0) }}</b><small>{{ roles.get('Administrador', 0) }} administradores</small></div>
+    <div class="indicador"><span>Proyectos</span><b>{{ proyectos.total }}</b><small>{{ proyectos.ubicados }} con ubicación</small></div>
+  </div>
+
+  <div id="mapa" class="mapa mapa-admin"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/mapa.js') }}"></script>
+<script>crearMapa("mapa", "{{ wms }}");</script>
+{% endblock %}

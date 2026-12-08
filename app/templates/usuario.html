@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}Geovisor{% endblock %}
+{% block head %}{% include "_mapa_head.html" %}{% endblock %}
+{% block contenido %}
+<div class="geovisor">
+  <aside class="panel">
+    <h1>Hola, {{ current_user.nombre.split(' ')[0] }}</h1>
+    <p class="suave">Perfil: {{ current_user.perfil }}</p>
+
+    <h2>Mis reportes</h2>
+    <ul class="conteo">
+      <li><span class="punto recibido"></span>Recibidos <b>{{ mis_reportes.get('Recibido', 0) }}</b></li>
+      <li><span class="punto atencion"></span>En atención <b>{{ mis_reportes.get('En atención', 0) }}</b></li>
+      <li><span class="punto resuelto"></span>Resueltos <b>{{ mis_reportes.get('Resuelto', 0) }}</b></li>
+    </ul>
+
+    <h2>Proyectos por tipo</h2>
+    <img class="leyenda" alt="Leyenda de proyectos por tipo"
+         src="{{ wms }}?REQUEST=GetLegendGraphic&VERSION=1.0.0&FORMAT=image/png&LAYER=geobras:proyectos&LEGEND_OPTIONS=fontName:SansSerif;fontAntiAliasing:true">
+  </aside>
+  <div id="mapa" class="mapa"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/mapa.js') }}"></script>
+<script>crearMapa("mapa", "{{ wms }}");</script>
+{% endblock %}

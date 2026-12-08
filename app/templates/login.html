@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block clase_body %}pagina-login{% endblock %}
+{% block barra %}{% endblock %}
+{% block contenido %}
+<section class="login">
+  <div class="login-marca">
+    <div class="logo-grande">{% include "_logo.html" %}</div>
+    <p>Geovisor de obras de agua potable y saneamiento básico de <strong>Vallecaucana de Aguas</strong> en el Valle del Cauca.</p>
+  </div>
+
+  <form class="tarjeta formulario" method="post" action="{{ url_for('login') }}">
+    <h1>Iniciar sesión</h1>
+    <label for="correo">Correo</label>
+    <input id="correo" name="correo" type="email" autocomplete="username" required autofocus>
+    <label for="clave">Contraseña</label>
+    <input id="clave" name="clave" type="password" autocomplete="current-password" required>
+    <button class="boton" type="submit">Ingresar</button>
+  </form>
+
+  <aside class="tarjeta prueba">
+    <h2>Cuentas de prueba</h2>
+    <p>Usuarios ficticios (Ley 1581 de 2012). Contraseña de todos: <code>geobras2026</code></p>
+    <ul class="cuentas">
+      <li><code>admin@geobras.co</code><span>Administrador · Director técnico</span></li>
+      <li><code>comunidad@ejemplo.co</code><span>Usuario · Comunidad</span></li>
+      <li><code>leonidas@aseguramiento.eva.gov.co</code><span>Usuario · Líder de aseguramiento</span></li>
+      <li><code>lcarmona@social.eva.gov.co</code><span>Usuario · Líder social</span></li>
+      <li><code>angela@ambiental.eva.gov.co</code><span>Usuario · Líder ambiental</span></li>
+    </ul>
+  </aside>
+</section>
+{% endblock %}
