@@ -31,7 +31,7 @@ Arquitectura cliente-servidor: navegador → Flask y GeoServer → PostgreSQL/Po
 | Carpeta | Contenido |
 |---|---|
 | `app/` | Aplicación web en Flask: rutas, plantillas HTML, estilos y geovisor Leaflet |
-| `sql/` | Scripts en orden: tablas, carga de capas, poblado, trigger, datos de ejemplo y ajuste de usuarios |
+| `sql/` | Scripts en orden: tablas, carga de capas, poblado, trigger, datos de ejemplo, ajuste de usuarios e ingreso por área |
 | `sld/` | Estilos SLD de las capas publicadas en GeoServer |
 | `datos/` | Fuentes de datos (los archivos no se suben, ver sección Datos) |
 | `docs/` | Memoria, diagramas (ER y UML) y presentación |
@@ -56,6 +56,7 @@ Los shapefiles no están en el repositorio por su tamaño y porque son informaci
    psql -U user -d geobras -f sql/04_trigger_reportes.sql
    psql -U user -d geobras -f sql/05_datos_ejemplo.sql
    psql -U user -d geobras -f sql/06_ajuste_usuarios.sql
+   psql -U user -d geobras -f sql/07_ingresos.sql
    psql -U user -d geobras -c "ALTER DATABASE geobras SET timezone TO 'America/Bogota';"
    ```
 
@@ -77,6 +78,7 @@ Usuarios ficticios. Contraseña de todos: `geobras2026`
 | Correo | Rol · Perfil |
 |---|---|
 | `admin@geobras.co` | Administrador · Director técnico |
+| `supervision@geobras.co` | Administrador · Apoyo a la supervisión |
 | `comunidad@ejemplo.co` | Usuario · Comunidad |
 | `lcarmona@social.eva.gov.co` | Usuario · Líder social |
 
@@ -86,9 +88,11 @@ Scrum + Kanban (Scrumban) con sprints cortos y tablero en GitHub Projects.
 
 ## Estado
 
-**Sprint 1 terminado:** base de datos con PostGIS y trigger, capas publicadas en GeoServer, inicio de sesión por roles y geovisor base. Sigue el Sprint 2 (funciones del rol Usuario).
+- **Sprint 1 terminado:** base de datos con PostGIS y trigger, capas publicadas en GeoServer, inicio de sesión por roles y geovisor base.
+- **Sprint 2 terminado:** cinco formas de ingresar reportes (clic en el mapa, coordenadas, dirección, GPS y área dibujada), encuesta de campo para los líderes, mapa de calor, clúster, mapa temático y consultas con gráficos y tablas.
+- **Sprint 3 en pruebas:** panel del administrador para editar, mover y eliminar reportes, eliminar por periodo, área de influencia de un proyecto, coropletas de pendientes y estadísticas.
 
-Presentación: 12 de diciembre de 2026 · Entrega final: 18 de diciembre de 2026.
+Entrega final: 19 de diciembre de 2026.
 
 ## Autora
 
