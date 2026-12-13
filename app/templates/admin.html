@@ -5,22 +5,132 @@
 <div class="admin">
   <div class="encabezado">
     <h1>Panel de administración</h1>
-    <p class="suave">Resumen general de reportes, usuarios y proyectos.</p>
+    <p class="suave">Gestión de reportes, área de influencia de proyectos y pendientes por municipio.</p>
   </div>
 
   <div class="indicadores">
-    <div class="indicador recibido"><span>Reportes recibidos</span><b>{{ estados.get('Recibido', 0) }}</b></div>
-    <div class="indicador atencion"><span>En atención</span><b>{{ estados.get('En atención', 0) }}</b></div>
-    <div class="indicador resuelto"><span>Resueltos</span><b>{{ estados.get('Resuelto', 0) }}</b></div>
-    <div class="indicador"><span>Usuarios</span><b>{{ roles.get('Usuario', 0) }}</b><small>{{ roles.get('Administrador', 0) }} administradores</small></div>
+    <div class="indicador recibido"><span>Reportes recibidos</span><b id="ind-recibido">{{ estados.get('Recibido', 0) }}</b></div>
+    <div class="indicador atencion"><span>En atención</span><b id="ind-atencion">{{ estados.get('En atención', 0) }}</b></div>
+    <div class="indicador resuelto"><span>Resueltos</span><b id="ind-resuelto">{{ estados.get('Resuelto', 0) }}</b></div>
+    <div class="indicador"><span>Usuarios</span><b>{{ roles.get('Usuario', 0) }}</b><small>+ {{ roles.get('Administrador', 0) }} administradores</small></div>
     <div class="indicador"><span>Proyectos</span><b>{{ proyectos.total }}</b><small>{{ proyectos.ubicados }} con ubicación</small></div>
   </div>
 
-  <div id="mapa" class="mapa mapa-admin"></div>
+  <div class="admin-cuerpo">
+    <aside class="panel">
+      <div class="pestanas pestanas-4" role="tablist">
+        <button type="button" class="activa" data-pestana="gestion">Reportes</button>
+        <button type="button" data-pestana="periodo">Periodo</button>
+        <button type="button" data-pestana="influencia">Influencia</button>
+        <button type="button" data-pestana="pendientes">Pendientes</button>
+      </div>
+
+      {# ---------- Modificar un reporte ---------- #}
+      <section id="pestana-gestion">
+        <div class="filtros compactos">
+          <select id="filtro-estado">
+            <option value="">Todos los estados</option>
+            {% for e in lista_estados %}<option>{{ e }}</option>{% endfor %}
+          </select>
+          <input id="filtro-texto" type="search" placeholder="Buscar #, tipo, municipio…">
+        </div>
+        <p id="conteo-lista" class="ayuda"></p>
+        <div id="aviso-lista" class="resultado" hidden></div>
+        <ul id="lista-reportes" class="lista-reportes"></ul>
+
+        <div id="editor" class="editor" hidden>
+          <h2 class="primero">Reporte <span id="ed-id"></span></h2>
+          <p id="ed-info" class="ayuda"></p>
+          <form id="form-editar" class="formulario compacto">
+            <label for="ed-tipo">Tipo</label>
+            <select id="ed-tipo">{% for t in tipos %}<option>{{ t }}</option>{% endfor %}</select>
+            <div class="dos">
+              <label>Severidad<select id="ed-severidad">{% for s in severidades %}<option>{{ s }}</option>{% endfor %}</select></label>
+              <label>Estado<select id="ed-estado">{% for e in lista_estados %}<option>{{ e }}</option>{% endfor %}</select></label>
+            </div>
+            <label for="ed-descripcion">Descripción</label>
+            <textarea id="ed-descripcion" rows="3"></textarea>
+            <p id="ed-ubicacion" class="ubicacion"></p>
+            <div class="fila-botones">
+              <button type="button" id="ed-mover" class="boton secundario">Mover en el mapa</button>
+              <button type="submit" class="boton">Guardar cambios</button>
+            </div>
+            <div id="ed-resultado" class="resultado" hidden></div>
+            <div class="zona-eliminar">
+              <button type="button" id="ed-eliminar" class="boton peligro-suave">Eliminar reporte</button>
+              <div id="ed-confirmar" hidden>
+                <p class="ayuda">¿Seguro? Esta acción no se puede deshacer.</p>
+                <div class="fila-botones">
+                  <button type="button" id="ed-si" class="boton peligro">Sí, eliminar</button>
+                  <button type="button" id="ed-no" class="boton secundario">Cancelar</button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      {# ---------- Eliminar por periodo ---------- #}
+      <section id="pestana-periodo" hidden>
+        <h2 class="primero">Eliminar reportes por periodo</h2>
+        <p class="ayuda">Primero se cuentan los reportes del periodo; se eliminan solo si confirmas.</p>
+        <div class="formulario compacto">
+          <div class="dos">
+            <label>Desde<input id="per-desde" type="date" value="2026-06-01"></label>
+            <label>Hasta<input id="per-hasta" type="date" value="2026-06-30"></label>
+          </div>
+          <label for="per-estado">Estado</label>
+          <select id="per-estado">
+            <option value="">Todos los estados</option>
+            {% for e in lista_estados %}<option {{ 'selected' if e == 'Resuelto' }}>{{ e }}</option>{% endfor %}
+          </select>
+          <button type="button" id="per-buscar" class="boton secundario">Contar reportes</button>
+        </div>
+        <div id="per-confirmar" class="confirmacion" hidden>
+          <p id="per-texto"></p>
+          <label class="casilla"><input type="checkbox" id="per-acepto"> Confirmo que quiero eliminarlos</label>
+          <button type="button" id="per-eliminar" class="boton peligro" disabled>Eliminar</button>
+        </div>
+        <div id="per-resultado" class="resultado" hidden></div>
+      </section>
+
+      {# ---------- Área de influencia ---------- #}
+      <section id="pestana-influencia" hidden>
+        <h2 class="primero">Área de influencia de un proyecto</h2>
+        <p class="ayuda">Reportes y encuestas a menos de cierta distancia del proyecto (ST_DWithin).</p>
+        <div class="formulario compacto">
+          <label for="inf-proyecto">Proyecto</label>
+          <select id="inf-proyecto">
+            {% for p in ubicados %}<option value="{{ p.codigo }}" {{ 'selected' if p.codigo == 'TR-15' }}>{{ p.codigo }} – {{ p.nombre }}</option>{% endfor %}
+          </select>
+          <label for="inf-radio">Radio (metros)</label>
+          <select id="inf-radio">
+            <option>500</option><option selected>1000</option><option>2000</option><option>5000</option>
+          </select>
+          <button type="button" id="inf-calcular" class="boton">Calcular</button>
+        </div>
+        <div id="inf-resultado" hidden></div>
+      </section>
+
+      {# ---------- Coropletas de pendientes ---------- #}
+      <section id="pestana-pendientes" hidden>
+        <h2 class="primero">Reportes pendientes por municipio</h2>
+        <p class="ayuda">Pendientes = recibidos + en atención. El color más oscuro indica más pendientes.</p>
+        <button type="button" id="pen-mostrar" class="boton">Mostrar coropletas</button>
+        <div id="pen-leyenda" class="leyenda-html" hidden></div>
+        <div id="pen-top" hidden></div>
+      </section>
+    </aside>
+    <div id="mapa" class="mapa"></div>
+  </div>
 </div>
 {% endblock %}
 {% block scripts %}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="{{ url_for('static', filename='js/mapa.js') }}"></script>
-<script>crearMapa("mapa", "{{ wms }}");</script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+<script>
+  const mapa = crearMapa("mapa", "{{ wms }}");
+  iniciarAdmin(mapa);
+</script>
 {% endblock %}

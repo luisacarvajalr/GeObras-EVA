@@ -1,22 +1,149 @@
 {% extends "base.html" %}
 {% block titulo %}Geovisor{% endblock %}
-{% block head %}{% include "_mapa_head.html" %}{% endblock %}
+{% block head %}
+{% include "_mapa_head.html" %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+{% endblock %}
 {% block contenido %}
 <div class="geovisor">
   <aside class="panel">
-    <h1>Hola, {{ current_user.nombre.split(' ')[0] }}</h1>
-    <p class="suave">Perfil: {{ current_user.perfil }}</p>
+    <div class="pestanas" role="tablist">
+      <button type="button" class="activa" data-pestana="resumen">Resumen</button>
+      <button type="button" data-pestana="reportar">Reportar</button>
+      {% if current_user.puede_encuestar %}
+      <button type="button" data-pestana="encuesta">Encuesta</button>
+      {% endif %}
+    </div>
 
-    <h2>Mis reportes</h2>
-    <ul class="conteo">
-      <li><span class="punto recibido"></span>Recibidos <b>{{ mis_reportes.get('Recibido', 0) }}</b></li>
-      <li><span class="punto atencion"></span>En atención <b>{{ mis_reportes.get('En atención', 0) }}</b></li>
-      <li><span class="punto resuelto"></span>Resueltos <b>{{ mis_reportes.get('Resuelto', 0) }}</b></li>
-    </ul>
+    {# ---------- Resumen ---------- #}
+    <section id="pestana-resumen">
+      <h1>Hola, {{ current_user.nombre.split(' ')[0] }}</h1>
+      <p class="suave">Perfil: {{ current_user.perfil }}</p>
 
-    <h2>Proyectos por tipo</h2>
-    <img class="leyenda" alt="Leyenda de proyectos por tipo"
-         src="{{ wms }}?REQUEST=GetLegendGraphic&VERSION=1.0.0&FORMAT=image/png&LAYER=geobras:proyectos&LEGEND_OPTIONS=fontName:SansSerif;fontAntiAliasing:true">
+      <h2>Mis reportes</h2>
+      <ul class="conteo">
+        <li><span class="punto recibido"></span>Recibidos <b id="conteo-recibido">{{ mis_reportes.get('Recibido', 0) }}</b></li>
+        <li><span class="punto atencion"></span>En atención <b>{{ mis_reportes.get('En atención', 0) }}</b></li>
+        <li><span class="punto resuelto"></span>Resueltos <b>{{ mis_reportes.get('Resuelto', 0) }}</b></li>
+      </ul>
+
+      <h2>Ver en el mapa</h2>
+      <div class="capas-extra">
+        <button type="button" data-capa="calor">Mapa de calor de reportes</button>
+        <button type="button" data-capa="cluster">Clúster de reportes</button>
+        <button type="button" data-capa="tematico">Proyectos por estado e inversión</button>
+      </div>
+      <div id="leyenda-tematico" class="leyenda-html" hidden>
+        <p><b>Estado del proyecto</b></p>
+        <ul>
+          <li><span class="punto" style="background:#1663B5"></span>En ejecución</li>
+          <li><span class="punto" style="background:#7B3294"></span>Contratado</li>
+          <li><span class="punto" style="background:#B8860B"></span>En proceso o formulación</li>
+          <li><span class="punto" style="background:#2E8452"></span>Terminado</li>
+          <li><span class="punto" style="background:#8A8A8A"></span>Por confirmar</li>
+        </ul>
+        <p class="ayuda">El tamaño del círculo es proporcional a la inversión.</p>
+      </div>
+
+      <h2>Proyectos por tipo</h2>
+      <img class="leyenda" alt="Leyenda de proyectos por tipo"
+           src="{{ wms }}?REQUEST=GetLegendGraphic&VERSION=1.0.0&FORMAT=image/png&LAYER=geobras:proyectos&LEGEND_OPTIONS=fontName:SansSerif;fontAntiAliasing:true">
+    </section>
+
+    {# ---------- Reportar una novedad ---------- #}
+    <section id="pestana-reportar" hidden>
+      <h2 class="primero">1. ¿Dónde ocurre?</h2>
+      <div class="metodos">
+        <button type="button" data-metodo="mapa">Clic en el mapa</button>
+        <button type="button" data-metodo="coordenadas">Coordenadas</button>
+        <button type="button" data-metodo="direccion">Dirección</button>
+        <button type="button" data-metodo="gps">Mi ubicación</button>
+        <button type="button" data-metodo="area">Dibujar área</button>
+      </div>
+
+      <div class="detalle" data-para="mapa" hidden>
+        <p class="ayuda">Haz clic en el mapa donde está la novedad.</p>
+      </div>
+      <div class="detalle" data-para="coordenadas" hidden>
+        <div class="dos">
+          <label>Latitud<input id="lat" type="number" step="any" placeholder="4.2410"></label>
+          <label>Longitud<input id="lon" type="number" step="any" placeholder="-76.0400"></label>
+        </div>
+        <button type="button" id="ubicar-coordenadas" class="boton secundario">Ubicar en el mapa</button>
+      </div>
+      <div class="detalle" data-para="direccion" hidden>
+        <div class="buscar">
+          <input id="texto-direccion" type="text" placeholder="Ej.: vereda Paila Arriba, Bugalagrande">
+          <button type="button" id="buscar-direccion" class="boton secundario">Buscar</button>
+        </div>
+        <ul id="resultados-direccion" class="resultados"></ul>
+        <p class="ayuda">Búsqueda con Nominatim (OpenStreetMap).</p>
+      </div>
+      <div class="detalle" data-para="gps" hidden>
+        <button type="button" id="usar-gps" class="boton secundario">Usar mi ubicación</button>
+        <p class="ayuda">El navegador pedirá permiso para usar la ubicación del dispositivo.</p>
+      </div>
+      <div class="detalle" data-para="area" hidden>
+        <p class="ayuda">Haz clic en el mapa en cada vértice del área afectada (mínimo 3).</p>
+        <div class="fila-botones">
+          <button type="button" id="terminar-area" class="boton secundario">Terminar área</button>
+          <button type="button" id="borrar-area" class="boton secundario">Borrar</button>
+        </div>
+      </div>
+      <p id="ubicacion-reporte" class="ubicacion">Sin ubicación todavía</p>
+
+      <h2>2. ¿Qué pasa?</h2>
+      <form id="form-reporte" class="formulario compacto">
+        <label for="tipo">Tipo de novedad</label>
+        <select id="tipo" name="tipo">
+          {% for t in tipos %}<option>{{ t }}</option>{% endfor %}
+        </select>
+        <label for="severidad">Severidad</label>
+        <select id="severidad" name="severidad">
+          {% for s in severidades %}<option {{ 'selected' if s == 'Media' }}>{{ s }}</option>{% endfor %}
+        </select>
+        <label for="descripcion">Descripción</label>
+        <textarea id="descripcion" name="descripcion" rows="3" placeholder="Describe brevemente lo que observas"></textarea>
+        <label for="proyecto-reporte">Proyecto al que corresponde</label>
+        <select id="proyecto-reporte">
+          <option value="">Automático: el más cercano</option>
+          {% for p in proyectos %}<option value="{{ p.codigo }}">{{ p.codigo }} – {{ p.nombre }}</option>{% endfor %}
+        </select>
+        <p class="ayuda">Si no lo eliges, el sistema asigna el proyecto más cercano.</p>
+        <button class="boton" type="submit">Enviar reporte</button>
+      </form>
+      <div id="resultado-reporte" class="resultado" hidden></div>
+    </section>
+
+    {# ---------- Encuesta de campo (líderes de área y administradores) ---------- #}
+    {% if current_user.puede_encuestar %}
+    <section id="pestana-encuesta" hidden>
+      <h2 class="primero">Encuesta de campo</h2>
+      <form id="form-encuesta" class="formulario compacto">
+        <label for="formato">Formato</label>
+        <select id="formato" name="formato">
+          {% for f in formatos %}<option {{ 'selected' if f == current_user.formato_sugerido }}>{{ f }}</option>{% endfor %}
+        </select>
+        <label for="proyecto-encuesta">Proyecto al que corresponde</label>
+        <select id="proyecto-encuesta">
+          <option value="">Automático: el más cercano</option>
+          {% for p in proyectos %}<option value="{{ p.codigo }}">{{ p.codigo }} – {{ p.nombre }}</option>{% endfor %}
+        </select>
+        <label for="componente">Componente o sector de la obra <span class="suave">(opcional)</span></label>
+        <input id="componente" type="text" placeholder="Ej.: red de acueducto Montañitas">
+        <div id="preguntas"></div>
+        <label for="observaciones">Observaciones</label>
+        <textarea id="observaciones" rows="2"></textarea>
+        <label>Ubicación</label>
+        <button type="button" id="encuesta-gps" class="boton secundario">Usar mi ubicación (GPS)</button>
+        <p class="ayuda">o haz clic en el mapa.</p>
+        <p id="ubicacion-encuesta" class="ubicacion">Sin ubicación todavía</p>
+        <button class="boton" type="submit">Guardar encuesta</button>
+      </form>
+      <div id="resultado-encuesta" class="resultado" hidden></div>
+    </section>
+    {% endif %}
   </aside>
   <div id="mapa" class="mapa"></div>
 </div>
@@ -24,5 +151,13 @@
 {% block scripts %}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="{{ url_for('static', filename='js/mapa.js') }}"></script>
-<script>crearMapa("mapa", "{{ wms }}");</script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="{{ url_for('static', filename='js/reportes.js') }}"></script>
+<script src="{{ url_for('static', filename='js/visualizaciones.js') }}"></script>
+<script>
+  const mapa = crearMapa("mapa", "{{ wms }}");
+  iniciarIngresos(mapa);
+  iniciarVisualizaciones(mapa);
+</script>
 {% endblock %}

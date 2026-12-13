@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block titulo %}Consultas{% endblock %}
+{% block contenido %}
+<div class="consultas">
+  <div class="encabezado">
+    <h1>Consultas</h1>
+    <p class="suave">Reportes por tipo, resumen por municipio y proyecto, y listado de proyectos.</p>
+  </div>
+
+  <div class="rejilla-consultas">
+    {# ---------- Gráfico de barras ---------- #}
+    <section class="tarjeta">
+      <h2 class="primero">Reportes por tipo de novedad</h2>
+      <div class="grafico"><canvas id="grafico-tipos" aria-label="Reportes por tipo y estado"></canvas></div>
+    </section>
+
+    {# ---------- Tabla resumen ---------- #}
+    <section class="tarjeta">
+      <div class="titulo-con-botones">
+        <h2 class="primero">Resumen de reportes</h2>
+        <div class="selector" role="group">
+          <button type="button" class="activo" data-tabla="municipio">Por municipio</button>
+          <button type="button" data-tabla="proyecto">Por proyecto</button>
+        </div>
+      </div>
+      <div class="tabla-scroll">
+        <table class="tabla" id="tabla-municipio">
+          <thead><tr><th>Municipio</th><th>Proyectos</th><th>Reportes</th><th>Recibidos</th><th>En atención</th><th>Resueltos</th></tr></thead>
+          <tbody>
+            {% for f in por_municipio %}
+            <tr><td>{{ f.nombre }}</td><td>{{ f.proyectos }}</td><td><b>{{ f.total }}</b></td><td>{{ f.recibido }}</td><td>{{ f.atencion }}</td><td>{{ f.resuelto }}</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot><tr><td>Total</td><td>{{ por_municipio | sum(attribute='proyectos') }}</td><td>{{ por_municipio | sum(attribute='total') }}</td><td>{{ por_municipio | sum(attribute='recibido') }}</td><td>{{ por_municipio | sum(attribute='atencion') }}</td><td>{{ por_municipio | sum(attribute='resuelto') }}</td></tr></tfoot>
+        </table>
+        <table class="tabla" id="tabla-proyecto" hidden>
+          <thead><tr><th>Proyecto</th><th>Municipio</th><th>Reportes</th><th>Recibidos</th><th>En atención</th><th>Resueltos</th></tr></thead>
+          <tbody>
+            {% for f in por_proyecto %}
+            <tr><td><b>{{ f.codigo }}</b> {{ f.nombre }}</td><td>{{ f.municipio }}</td><td><b>{{ f.total }}</b></td><td>{{ f.recibido }}</td><td>{{ f.atencion }}</td><td>{{ f.resuelto }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  {# ---------- Listado filtrable de proyectos ---------- #}
+  <section class="tarjeta">
+    <h2 class="primero">Listado de proyectos</h2>
+    <div class="filtros">
+      <input id="f-texto" type="search" placeholder="Buscar por código o nombre">
+      <select id="f-tipo"><option value="">Todos los tipos</option>{% for t in proyectos | map(attribute='tipo') | unique | sort %}<option>{{ t }}</option>{% endfor %}</select>
+      <select id="f-estado"><option value="">Todos los estados</option>{% for e in proyectos | map(attribute='estado') | unique | sort %}<option>{{ e }}</option>{% endfor %}</select>
+      <select id="f-municipio"><option value="">Todos los municipios</option>{% for m in proyectos | selectattr('municipio') | map(attribute='municipio') | unique | sort %}<option>{{ m }}</option>{% endfor %}</select>
+      <span id="conteo-proyectos" class="suave"></span>
+    </div>
+    <div class="tabla-scroll">
+      <table class="tabla" id="tabla-proyectos">
+        <thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Fase</th><th>Estado</th><th>Municipio</th><th class="num">Inversión</th><th class="num">Población</th><th></th></tr></thead>
+        <tbody>
+          {% for p in proyectos %}
+          <tr data-tipo="{{ p.tipo }}" data-estado="{{ p.estado }}" data-municipio="{{ p.municipio or '' }}">
+            <td><b>{{ p.codigo }}</b></td><td>{{ p.nombre }}</td><td>{{ p.tipo }}</td><td>{{ p.fase }}</td>
+            <td>{{ p.estado }}</td><td>{{ p.municipio or '—' }}</td>
+            <td class="num">{{ p.valor | millones }}</td><td class="num">{{ p.poblacion | miles }}</td>
+            <td>{% if p.ubicado %}<a href="{{ url_for('usuario', proyecto=p.codigo) }}">Ver en el mapa</a>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="{{ url_for('static', filename='js/consultas.js') }}"></script>
+<script>iniciarConsultas({{ por_tipo | tojson }});</script>
+{% endblock %}

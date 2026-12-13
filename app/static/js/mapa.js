@@ -26,7 +26,8 @@ function crearMapa(idDiv, urlWms) {
   const proyectos = capaWms("proyectos").addTo(mapa);
 
   // Control de capas y escala
-  L.control.layers(
+  // El control queda guardado en el mapa para agregarle capas después
+  mapa.controlCapas = L.control.layers(
     { "OpenStreetMap": osm },
     { "Municipios (DANE)": municipios, "Puntos de obra GNSS": puntosObra, "Proyectos": proyectos },
     { collapsed: false }

@@ -6,6 +6,7 @@
   <title>{% block titulo %}GeObras{% endblock %} · GeObras</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/geobras.css') }}">
   {% block head %}{% endblock %}
 </head>
@@ -16,8 +17,10 @@
     {% if current_user.is_authenticated %}
     <nav class="menu">
       <a href="{{ url_for('usuario') }}" class="{{ 'activo' if request.endpoint == 'usuario' }}">Geovisor</a>
+      <a href="{{ url_for('consultas') }}" class="{{ 'activo' if request.endpoint == 'consultas' }}">Consultas</a>
       {% if current_user.es_admin %}
       <a href="{{ url_for('admin') }}" class="{{ 'activo' if request.endpoint == 'admin' }}">Administración</a>
+      <a href="{{ url_for('estadisticas') }}" class="{{ 'activo' if request.endpoint == 'estadisticas' }}">Estadísticas</a>
       {% endif %}
     </nav>
     <div class="sesion">

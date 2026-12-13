@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block titulo %}Estadísticas{% endblock %}
+{% block contenido %}
+<div class="consultas">
+  <div class="encabezado">
+    <h1>Estadísticas de gestión</h1>
+    <p class="suave">Actividad de los usuarios, tendencia mensual de los reportes y tiempo de atención.</p>
+  </div>
+
+  <div class="rejilla-consultas">
+    {# ---------- Tendencia mensual ---------- #}
+    <section class="tarjeta">
+      <h2 class="primero">Tendencia mensual de reportes por estado</h2>
+      <div class="grafico"><canvas id="grafico-tendencia" aria-label="Reportes por mes y estado"></canvas></div>
+    </section>
+
+    {# ---------- Tiempo promedio de atención ---------- #}
+    <section class="tarjeta">
+      <h2 class="primero">Tiempo promedio de atención</h2>
+      <p class="ayuda">Días entre la creación del reporte y su solución (solo reportes resueltos).</p>
+      <div class="grafico bajo"><canvas id="grafico-tiempos" aria-label="Días promedio por severidad"></canvas></div>
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead><tr><th>Tipo de novedad</th><th class="num">Resueltos</th><th class="num">Días promedio</th></tr></thead>
+          <tbody>
+            {% for t in tiempos_tipo %}
+            <tr><td>{{ t.tipo }}</td><td class="num">{{ t.resueltos }}</td><td class="num"><b>{{ t.dias }}</b></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="rejilla-consultas">
+    {# ---------- Actividad por perfil ---------- #}
+    <section class="tarjeta">
+      <h2 class="primero">Actividad por perfil de usuario</h2>
+      <div class="grafico"><canvas id="grafico-perfiles" aria-label="Reportes y encuestas por perfil"></canvas></div>
+    </section>
+
+    {# ---------- Usuarios más activos ---------- #}
+    <section class="tarjeta">
+      <h2 class="primero">Usuarios más activos</h2>
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead><tr><th>#</th><th>Usuario</th><th>Perfil</th><th class="num">Reportes</th><th class="num">Encuestas</th><th class="num">Total</th></tr></thead>
+          <tbody>
+            {% for u in usuarios if u.reportes + u.encuestas > 0 %}
+            <tr><td>{{ loop.index }}</td><td>{{ u.nombre }}</td><td>{{ u.perfil }}</td>
+                <td class="num">{{ u.reportes }}</td><td class="num">{{ u.encuestas }}</td><td class="num"><b>{{ u.reportes + u.encuestas }}</b></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="{{ url_for('static', filename='js/estadisticas.js') }}"></script>
+<script>iniciarEstadisticas({{ tendencia | tojson }}, {{ tiempos | tojson }}, {{ por_perfil | tojson }});</script>
+{% endblock %}
