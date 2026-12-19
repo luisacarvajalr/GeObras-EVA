@@ -4,6 +4,8 @@ Plataforma web para reportar novedades y hacer seguimiento a las obras de agua p
 
 Proyecto final del curso **Geoinformación en la Web** – Especialización en Geomática, Universidad del Valle, año 2026.
 
+**Video de sustentación:** https://drive.google.com/drive/folders/1-tu0rPDATFYVpY7SIZFT7b2WyoZIpsda?usp=sharing
+
 ## Temática
 
 Gestión, seguimiento y reporte de novedades de obras de acueducto, alcantarillado y plantas de tratamiento (PTAR). La comunidad y los equipos de campo reportan información georreferenciada, y la supervisión la revisa, corrige y analiza en mapas, tablas y gráficos.
@@ -94,7 +96,7 @@ Scrum + Kanban (Scrumban) con sprints cortos (milestones) y [tablero en GitHub P
 - **Sprint 3 terminado:** panel del administrador para editar, mover y eliminar reportes, eliminar por periodo, área de influencia de un proyecto, coropletas de pendientes y estadísticas. Probado el 16 de diciembre en un computador de la oficina.
 - **Sprints 4 y 5 terminados:** memoria del proyecto, video de sustentación y README final.
 
-Entregado el 17 de diciembre de 2026.
+Entregado el 19 de diciembre de 2026.
 
 ## Autora
 
